@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Here For You · Emotional Support</title>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Nunito:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --surface:    rgba(255,255,255,0.10);
+      --surface2:   rgba(255,255,255,0.14);
+      --surface3:   rgba(255,255,255,0.22);
+      --border:     rgba(255,255,255,0.15);
+      --text:       #f0eaff;
+      --muted:      rgba(240,234,255,0.55);
+      --accent:     #e083ff;
+      --heart:      #ff85c8;
+      --font-serif: 'Lora', Georgia, serif;
+      --font-sans:  'Nunito', sans-serif;
+      --radius:     20px;
+    }
+    html, body { height:100%; font-family:var(--font-sans); color:var(--text); overflow:hidden; }
+    body { background:#0d0820; position:relative; }
+    body::before {
+      content:''; position:fixed; inset:0;
+      background:
+        radial-gradient(ellipse 75% 60% at 8%  12%,  rgba(255,60,180,0.50) 0%,transparent 55%),
+        radial-gradient(ellipse 65% 55% at 92% 88%,  rgba(60,200,255,0.45) 0%,transparent 55%),
+        radial-gradient(ellipse 60% 65% at 85%  8%,  rgba(255,210,50,0.35) 0%,transparent 50%),
+        radial-gradient(ellipse 55% 55% at 15% 85%,  rgba(80,255,180,0.35) 0%,transparent 50%),
+        radial-gradient(ellipse 45% 45% at 50% 45%,  rgba(160,60,255,0.30) 0%,transparent 55%),
+        radial-gradient(ellipse 35% 35% at 70% 30%,  rgba(255,100,80,0.25) 0%,transparent 50%);
+      pointer-events:none; z-index:0;
+      animation:meshPulse 12s ease-in-out infinite alternate;
+    }
+    @keyframes meshPulse {
+      0%  { filter:hue-rotate(0deg)  brightness(1);   }
+      33% { filter:hue-rotate(30deg) brightness(1.1); }
+      66% { filter:hue-rotate(60deg) brightness(0.95);}
+      100%{ filter:hue-rotate(90deg) brightness(1.05);}
+    }
+    body::after {
+      content:''; position:fixed; inset:0;
+      background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+      pointer-events:none; z-index:0;
+    }
+    .orb { position:fixed; border-radius:50%; pointer-events:none; z-index:0; mix-blend-mode:screen; }
+    .orb-1{width:520px;height:520px;background:radial-gradient(circle at 40% 40%,rgba(255,60,200,.65),transparent 70%);top:-170px;left:-130px;filter:blur(80px);animation:float1 18s ease-in-out infinite alternate;}
+    .orb-2{width:440px;height:440px;background:radial-gradient(circle at 60% 40%,rgba(50,210,255,.60),transparent 70%);bottom:-110px;right:-90px;filter:blur(75px);animation:float2 22s ease-in-out infinite alternate;}
+    .orb-3{width:320px;height:320px;background:radial-gradient(circle at 50% 50%,rgba(255,210,40,.50),transparent 70%);top:30%;left:52%;filter:blur(65px);animation:float3 14s ease-in-out infinite alternate;}
+    .orb-4{width:280px;height:280px;background:radial-gradient(circle at 50% 50%,rgba(60,255,160,.45),transparent 70%);top:58%;left:8%;filter:blur(60px);animation:float1 19s ease-in-out infinite alternate-reverse;}
+    .orb-5{width:220px;height:220px;background:radial-gradient(circle at 50% 50%,rgba(255,80,80,.40),transparent 70%);top:8%;left:58%;filter:blur(55px);animation:float2 13s ease-in-out infinite alternate;}
+    @keyframes float1{from{transform:translate(0,0) scale(1);}to{transform:translate(55px,45px) scale(1.18);}}
+    @keyframes float2{from{transform:translate(0,0) scale(1);}to{transform:translate(-45px,55px) scale(1.14);}}
+    @keyframes float3{from{transform:translate(0,0) scale(1);}to{transform:translate(35px,-40px) scale(1.12);}}
+
+    .app-shell{position:relative;z-index:1;display:flex;height:100dvh;max-height:100dvh;}
+
+    /* ── SIDEBAR ── */
+    .sidebar{width:245px;flex-shrink:0;background:rgba(20,8,50,.55);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:20px 15px;gap:22px;overflow-y:auto;}
+    .sidebar::-webkit-scrollbar{width:3px;}
+    .sidebar::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:3px;}
+    .sidebar-brand{display:flex;align-items:center;gap:10px;font-family:var(--font-serif);font-size:15px;font-weight:600;color:var(--text);}
+    .brand-heart{width:36px;height:36px;border-radius:12px;background:linear-gradient(135deg,#ff6eb8,#c040ff);display:flex;align-items:center;justify-content:center;color:white;font-size:17px;flex-shrink:0;box-shadow:0 4px 16px rgba(200,60,255,.4);}
+    .section-label{font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:10px;}
+    .mood-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;}
+    .mood-btn{aspect-ratio:1;border:1px solid var(--border);background:var(--surface);border-radius:12px;font-size:19px;cursor:pointer;transition:all .18s;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(8px);}
+    .mood-btn:hover{background:var(--surface3);transform:scale(1.12);box-shadow:0 6px 18px rgba(0,0,0,.3);border-color:rgba(255,255,255,.3);}
+    .mood-btn.active{background:var(--surface3);border-color:rgba(255,130,220,.6);box-shadow:0 0 12px rgba(255,100,220,.3);}
+
+    /* Breathing */
+    .breathing-widget{display:flex;flex-direction:column;align-items:center;}
+    .breath-circle{width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,#ff6eb8,#9040ff,#40c8ff);display:flex;align-items:center;justify-content:center;cursor:pointer;font-family:var(--font-serif);font-size:12px;font-style:italic;color:white;box-shadow:0 0 0 8px rgba(200,100,255,.15),0 0 0 18px rgba(200,100,255,.07);transition:transform 1.5s cubic-bezier(.4,0,.2,1),box-shadow 1.5s ease;user-select:none;margin:10px auto 6px;text-shadow:0 1px 3px rgba(0,0,0,.4);}
+    .breath-circle:hover{box-shadow:0 0 0 14px rgba(200,100,255,.2),0 0 0 28px rgba(200,100,255,.08);}
+    .breath-instruction{font-size:11px;color:var(--muted);text-align:center;font-style:italic;}
+
+    /* ── SIDEBAR ACTIVITY PANEL ── */
+    .activity-panel{display:none;flex-direction:column;gap:0;animation:fadeUp .4s ease;}
+    .activity-panel.visible{display:flex;}
+    .act-panel-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+    .emotion-badge{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:3px 10px;border-radius:99px;border:1px solid;backdrop-filter:blur(6px);}
+    .act-list{display:flex;flex-direction:column;gap:7px;}
+    .act-sidebar-card{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:13px;padding:9px 11px;cursor:pointer;transition:all .2s;backdrop-filter:blur(8px);position:relative;overflow:hidden;}
+    .act-sidebar-card:hover{background:rgba(255,255,255,.13);border-color:rgba(255,255,255,.25);transform:translateX(3px);}
+    .act-sidebar-card.done{opacity:.55;border-color:rgba(80,255,160,.35);background:rgba(80,255,160,.06);}
+    .act-sidebar-card.done::after{content:'✓';position:absolute;top:8px;right:10px;font-size:12px;color:#40ffb0;font-weight:900;}
+    .act-row{display:flex;align-items:center;gap:8px;margin-bottom:3px;}
+    .act-ico{font-size:17px;flex-shrink:0;}
+    .act-nm{font-size:13px;font-weight:600;color:var(--text);line-height:1.2;}
+    .act-sb{font-size:11px;color:var(--muted);line-height:1.4;padding-left:25px;}
+    .act-progress{margin-top:10px;height:3px;background:rgba(255,255,255,.08);border-radius:99px;overflow:hidden;}
+    .act-progress-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#40ffb0,#60c8ff);transition:width .4s ease;width:0%;}
+
+    .resources-section{margin-top:auto;}
+    .resource-link{display:block;font-size:12px;color:var(--muted);text-decoration:none;padding:7px 0;border-bottom:1px solid var(--border);transition:color .15s;}
+    .resource-link:last-child{border-bottom:none;}
+    .resource-link:hover{color:var(--heart);}
+
+    /* ── CHAT MAIN ── */
+    .chat-main{flex:1;display:flex;flex-direction:column;overflow:hidden;background:rgba(10,4,30,.38);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);}
+    .chat-header{display:flex;align-items:center;justify-content:space-between;padding:15px 22px;border-bottom:1px solid var(--border);background:rgba(20,8,50,.50);backdrop-filter:blur(16px);flex-shrink:0;}
+    .header-left{display:flex;align-items:center;gap:14px;}
+    .bot-avatar{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#ff6eb8,#9040ff);display:flex;align-items:center;justify-content:center;font-size:19px;color:white;position:relative;flex-shrink:0;box-shadow:0 4px 18px rgba(180,60,255,.45);}
+    .online-dot{position:absolute;bottom:1px;right:1px;width:11px;height:11px;background:#40ffb0;border-radius:50%;border:2px solid rgba(20,8,50,.9);animation:onlinePulse 2.5s ease-in-out infinite;}
+    @keyframes onlinePulse{0%,100%{box-shadow:0 0 0 0 rgba(64,255,176,.5);}50%{box-shadow:0 0 0 5px rgba(64,255,176,0);}}
+    .header-info h1{font-family:var(--font-serif);font-size:17px;font-weight:600;color:var(--text);letter-spacing:-.01em;}
+    .header-info p{font-size:12px;color:var(--muted);margin-top:2px;font-style:italic;}
+    .header-actions{display:flex;gap:8px;}
+    .hdr-btn{width:34px;height:34px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--muted);font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;backdrop-filter:blur(8px);}
+    .hdr-btn:hover{background:var(--surface3);color:var(--text);border-color:rgba(255,255,255,.25);}
+    .disclaimer-bar{display:flex;align-items:center;justify-content:center;gap:10px;padding:6px 20px;background:rgba(255,200,100,.08);border-bottom:1px solid rgba(255,200,100,.15);font-size:11.5px;color:rgba(255,220,150,.70);flex-shrink:0;font-style:italic;}
+
+    .chat-box{flex:1;overflow-y:auto;padding:22px 20px;display:flex;flex-direction:column;gap:14px;scroll-behavior:smooth;}
+    .chat-box::-webkit-scrollbar{width:4px;}
+    .chat-box::-webkit-scrollbar-thumb{background:rgba(255,255,255,.12);border-radius:4px;}
+
+    .welcome-card{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:var(--radius);padding:30px 26px;text-align:center;backdrop-filter:blur(12px);box-shadow:0 8px 32px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.1);animation:fadeUp .5s ease;margin:auto 0;}
+    .welcome-icon{font-size:38px;margin-bottom:14px;animation:pulse 3s ease-in-out infinite;display:block;}
+    .welcome-card h2{font-family:var(--font-serif);font-size:20px;font-weight:600;color:var(--text);margin-bottom:10px;line-height:1.4;}
+    .welcome-card p{font-size:14px;color:var(--muted);line-height:1.7;margin-bottom:22px;}
+    .welcome-prompts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;}
+    .prompt-chip{padding:7px 14px;border-radius:99px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);font-family:var(--font-sans);font-size:13px;color:var(--text);cursor:pointer;transition:all .18s;backdrop-filter:blur(6px);}
+    .prompt-chip:hover{background:rgba(255,255,255,.18);border-color:rgba(255,130,220,.5);color:#ffb8ea;transform:translateY(-2px);box-shadow:0 6px 20px rgba(200,60,255,.2);}
+
+    /* ── ACTIVITY CARD IN CHAT ── */
+    .activity-chat-wrap{max-width:86%;animation:slideUp .45s cubic-bezier(.34,1.56,.64,1);}
+    @keyframes slideUp{from{opacity:0;transform:translateY(18px) scale(.95);}to{opacity:1;transform:translateY(0) scale(1);}}
+    .activity-chat-card{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:16px 18px;backdrop-filter:blur(12px);box-shadow:0 8px 28px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.08);}
+    .act-chat-header{display:flex;align-items:center;gap:8px;margin-bottom:12px;}
+    .act-chat-icon{font-size:20px;}
+    .act-chat-title{font-family:var(--font-serif);font-size:14px;font-weight:600;color:var(--text);}
+    .act-chat-sub{font-size:11px;color:var(--muted);font-style:italic;}
+    .act-chips-grid{display:flex;flex-direction:column;gap:8px;}
+    .act-chip{display:flex;align-items:flex-start;gap:10px;padding:10px 13px;border-radius:13px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);cursor:pointer;transition:all .2s;text-align:left;font-family:var(--font-sans);color:var(--text);position:relative;overflow:hidden;width:100%;}
+    .act-chip::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.03),transparent);pointer-events:none;}
+    .act-chip:hover{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.25);transform:translateX(4px);}
+    .act-chip.done{border-color:rgba(64,255,176,.4);background:rgba(64,255,176,.07);}
+    .act-chip-ico{font-size:22px;flex-shrink:0;margin-top:1px;}
+    .act-chip-body{}
+    .act-chip-name{font-size:13.5px;font-weight:700;display:block;margin-bottom:2px;}
+    .act-chip-desc{font-size:11.5px;color:var(--muted);line-height:1.4;display:block;}
+    .act-chip-tip{font-size:10.5px;color:rgba(240,234,255,.35);line-height:1.4;display:block;margin-top:3px;font-style:italic;}
+    .act-chip-check{margin-left:auto;flex-shrink:0;width:22px;height:22px;border-radius:50%;border:1.5px solid rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:11px;color:transparent;transition:all .2s;background:rgba(255,255,255,.04);}
+    .act-chip.done .act-chip-check{background:#40ffb0;border-color:#40ffb0;color:#0d0820;font-weight:900;}
+    .act-done-bar{height:3px;background:rgba(255,255,255,.08);border-radius:99px;overflow:hidden;margin-top:12px;}
+    .act-done-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,#ff6eb8,#9040ff,#40c8ff);transition:width .4s ease;width:0%;}
+
+    /* Messages */
+    .msg-wrap{display:flex;align-items:flex-start;gap:10px;animation:fadeUp .28s ease;}
+    .msg-wrap.user{flex-direction:row-reverse;}
+    .msg-avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#ff6eb8,#9040ff);display:flex;align-items:center;justify-content:center;font-size:14px;color:white;flex-shrink:0;margin-top:2px;box-shadow:0 3px 10px rgba(180,60,255,.3);}
+    .bubble{max-width:68%;padding:12px 16px;border-radius:18px;font-size:14.5px;line-height:1.65;word-break:break-word;}
+    .bot .bubble{background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.15);border-top-left-radius:4px;backdrop-filter:blur(12px);box-shadow:0 4px 20px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.08);}
+    .user .bubble{background:linear-gradient(135deg,rgba(255,80,180,.75),rgba(140,40,255,.75));border:1px solid rgba(255,130,220,.3);border-top-right-radius:4px;backdrop-filter:blur(8px);box-shadow:0 6px 22px rgba(200,40,255,.30);}
+    .emotion-tag{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px;opacity:.85;}
+    .msg-meta{display:flex;align-items:center;gap:8px;margin-top:6px;}
+    .ts{font-size:10px;color:var(--muted);font-family:monospace;}
+    .user .ts{color:rgba(255,255,255,.45);}
+    .copy-btn{font-size:10px;font-family:var(--font-sans);color:var(--muted);background:none;border:none;cursor:pointer;padding:0;opacity:0;transition:opacity .15s;}
+    .msg-wrap:hover .copy-btn{opacity:1;}
+    .copy-btn:hover{color:var(--accent);}
+    .typing-bubble{padding:14px 18px !important;}
+    .dots{display:flex;gap:5px;align-items:center;}
+    .dots span{width:7px;height:7px;background:rgba(255,255,255,.45);border-radius:50%;display:block;animation:breathDot 1.3s ease-in-out infinite;}
+    .dots span:nth-child(2){animation-delay:.18s;}
+    .dots span:nth-child(3){animation-delay:.36s;}
+    @keyframes breathDot{0%,60%,100%{opacity:.3;transform:scale(1);}30%{opacity:1;transform:scale(1.4);}}
+
+    .input-zone{padding:14px 16px 10px;border-top:1px solid var(--border);background:rgba(20,8,50,.55);backdrop-filter:blur(16px);flex-shrink:0;}
+    .input-wrap{display:flex;align-items:flex-end;gap:10px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:16px;padding:8px 8px 8px 16px;transition:border-color .2s,box-shadow .2s;}
+    .input-wrap:focus-within{border-color:rgba(255,100,220,.50);box-shadow:0 0 0 3px rgba(200,60,255,.15),0 4px 20px rgba(0,0,0,.2);}
+    #user-input{flex:1;background:none;border:none;outline:none;font-family:var(--font-sans);font-size:14.5px;color:var(--text);resize:none;line-height:1.5;padding:4px 0;max-height:120px;overflow-y:auto;caret-color:var(--heart);}
+    #user-input::placeholder{color:var(--muted);font-style:italic;}
+    .send-btn{width:40px;height:40px;border-radius:12px;border:none;background:linear-gradient(135deg,#ff6eb8,#9040ff);color:white;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .18s;flex-shrink:0;box-shadow:0 4px 14px rgba(180,40,255,.35);}
+    .send-btn:hover{transform:scale(1.07);box-shadow:0 8px 22px rgba(200,40,255,.50);}
+    .send-btn:active{transform:scale(.96);}
+    .send-btn:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none;}
+    .input-note{font-size:10.5px;color:var(--muted);text-align:center;margin-top:7px;}
+    .input-note kbd{background:rgba(255,255,255,.08);border:1px solid var(--border);border-radius:4px;padding:1px 5px;font-size:10px;font-family:monospace;}
+    .toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(20px);background:rgba(255,255,255,.15);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.2);color:white;padding:8px 20px;border-radius:99px;font-size:13px;opacity:0;pointer-events:none;transition:all .28s ease;z-index:999;}
+    .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+    @keyframes fadeOut{from{opacity:1;transform:scale(1);}to{opacity:0;transform:scale(.97);}}
+    @keyframes pulse{0%,100%{transform:scale(1);}50%{transform:scale(1.12);}}
+    @media(max-width:700px){.sidebar{display:none;}}
+  </style>
+</head>
+<body>
+  <div class="orb orb-1"></div><div class="orb orb-2"></div><div class="orb orb-3"></div>
+  <div class="orb orb-4"></div><div class="orb orb-5"></div>
+
+  <div class="app-shell">
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-heart">♡</div>
+        <span>Here For You</span>
+      </div>
+
+      <div>
+        <p class="section-label">How are you feeling?</p>
+        <div class="mood-grid">
+          <button class="mood-btn" data-msg="I feel happy today"            title="Happy">😊</button>
+          <button class="mood-btn" data-msg="I feel sad right now"          title="Sad">😔</button>
+          <button class="mood-btn" data-msg="I feel anxious and nervous"    title="Anxious">😰</button>
+          <button class="mood-btn" data-msg="I feel angry and frustrated"   title="Angry">😤</button>
+          <button class="mood-btn" data-msg="I am exhausted and burned out" title="Tired">😴</button>
+          <button class="mood-btn" data-msg="I feel lonely and alone"       title="Lonely">🥺</button>
+          <button class="mood-btn" data-msg="I feel numb and empty"         title="Numb">😶</button>
+          <button class="mood-btn" data-msg="I feel hopeful today"          title="Hopeful">🌱</button>
+        </div>
+      </div>
+
+      <!-- Sidebar activity panel (appears after emotion detected) -->
+      <div class="activity-panel" id="sidebar-panel">
+        <div class="act-panel-head">
+          <p class="section-label" style="margin-bottom:0">Activities for you</p>
+          <div class="emotion-badge" id="sidebar-badge">—</div>
+        </div>
+        <div class="act-list" id="sidebar-act-list"></div>
+        <div class="act-progress"><div class="act-progress-fill" id="sidebar-prog"></div></div>
+      </div>
+
+      <div class="breathing-widget">
+        <p class="section-label">Breathing exercise</p>
+        <div class="breath-circle" id="breath-circle"><span id="breath-text">Tap</span></div>
+        <p class="breath-instruction" id="breath-instruction">Click to begin</p>
+      </div>
+
+      <div class="resources-section">
+        <p class="section-label">Need more help?</p>
+        <a href="tel:988" class="resource-link">📞 Crisis Line: 988</a>
+        <a href="https://www.crisistextline.org" target="_blank" class="resource-link">💬 Text HOME to 741741</a>
+      </div>
+    </aside>
+
+    <!-- MAIN CHAT -->
+    <main class="chat-main">
+      <header class="chat-header">
+        <div class="header-left">
+          <div class="bot-avatar"><span>♡</span><span class="online-dot"></span></div>
+          <div class="header-info">
+            <h1>A Safe Space</h1>
+            <p id="status-line">Here to listen, always</p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button class="hdr-btn" id="clear-btn" title="Clear chat">↺</button>
+          <button class="hdr-btn" id="export-btn" title="Save conversation">↓</button>
+        </div>
+      </header>
+
+      <div class="disclaimer-bar">
+        <span>🌿</span><span>This is a supportive space, not a substitute for professional care.</span><span>🌿</span>
+      </div>
+
+      <div id="chat-box" class="chat-box">
+        <div class="welcome-card" id="welcome-card">
+          <span class="welcome-icon">🌸</span>
+          <h2>You showed up. That takes courage.</h2>
+          <p>This is a gentle space to share what's on your heart. I'll listen without judgment — there's no right or wrong way to feel.</p>
+          <div class="welcome-prompts">
+            <button class="prompt-chip" onclick="usePrompt(this)">I'm feeling overwhelmed</button>
+            <button class="prompt-chip" onclick="usePrompt(this)">I need someone to talk to</button>
+            <button class="prompt-chip" onclick="usePrompt(this)">I don't know what I feel</button>
+            <button class="prompt-chip" onclick="usePrompt(this)">I had a really hard day</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="input-zone">
+        <div class="input-wrap">
+          <textarea id="user-input" placeholder="Share what's on your mind…" rows="1" maxlength="500"></textarea>
+          <button class="send-btn" id="send-btn" onclick="sendMessage()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="22" y1="2" x2="11" y2="13"></line>
+              <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+            </svg>
+          </button>
+        </div>
+        <p class="input-note">Press <kbd>Enter</kbd> to send · <kbd>Shift+Enter</kbd> for new line</p>
+      </div>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════
+// ACTIVITY DATA
+// ═══════════════════════════════════════════
+const ACTIVITIES = {
+  sad: {
+    color:"#90c8f0", badge:"💧 Feeling sad", headline:"Gentle things to try",
+    icon:"🌧️",
+    items:[
+      {ico:"🎵",name:"Healing Playlist",     desc:"Put on slow, comforting music",       tip:"Lo-fi, classical or nature sounds — let the music hold you."},
+      {ico:"✍️",name:"Free Journaling",       desc:"Write what you can't say out loud",   tip:"Even 3 sentences helps. No rules, just you and the page."},
+      {ico:"🚶",name:"A Gentle Walk",         desc:"10 minutes outside, no destination",  tip:"Sunlight and movement shift your body chemistry, even briefly."},
+      {ico:"🫖",name:"Warm Drink Ritual",     desc:"Make tea or cocoa mindfully",         tip:"Hold the cup, feel the warmth — a moment just for you."},
+      {ico:"🎨",name:"Colour Freely",         desc:"Doodle or paint without any goal",    tip:"No skill needed — let your hand move and see what comes out."},
+    ]
+  },
+  lonely: {
+    color:"#c0a0e0", badge:"🌙 Feeling lonely", headline:"Ways to feel connected",
+    icon:"🌙",
+    items:[
+      {ico:"📱",name:"Reach Out",             desc:"Text one person you trust",           tip:"A simple 'hey, thinking of you' is enough. No reason needed."},
+      {ico:"🐾",name:"Time with Pets",        desc:"Cuddle an animal if you can",         tip:"Even watching animal videos reduces cortisol significantly."},
+      {ico:"📚",name:"Read with Others",      desc:"Join a virtual book community",       tip:"Goodreads or Discord book clubs — shared reading creates belonging."},
+      {ico:"🍳",name:"Cook for Yourself",     desc:"Make a meal you genuinely love",      tip:"Choosing food for yourself is a loving act — savour every bite."},
+      {ico:"🌐",name:"Find Your People",      desc:"Join a community around your hobby",  tip:"Reddit, Discord, forums — people who share your interests await."},
+    ]
+  },
+  anxious: {
+    color:"#f0c060", badge:"🍃 Feeling anxious", headline:"Ground yourself right now",
+    icon:"🌀",
+    items:[
+      {ico:"🌬️",name:"Box Breathing",         desc:"4 in · 4 hold · 4 out · 4 hold",     tip:"Activates your parasympathetic nervous system within minutes."},
+      {ico:"👁️",name:"5-4-3-2-1 Grounding",  desc:"Name 5 things you can see now",       tip:"Then 4 hear, 3 touch, 2 smell, 1 taste. Stay in the present."},
+      {ico:"🏃",name:"Quick Movement",        desc:"10 jumping jacks or a short jog",    tip:"Burns off the adrenaline your anxiety produces — works fast."},
+      {ico:"🧘",name:"Body Scan",             desc:"Consciously relax each muscle",       tip:"Start at your toes, move up slowly — release tension as you go."},
+      {ico:"🖊️",name:"Worry Dump",            desc:"Write every anxious thought down",    tip:"Getting thoughts out of your head onto paper makes them smaller."},
+    ]
+  },
+  angry: {
+    color:"#f09060", badge:"🔥 Feeling frustrated", headline:"Release this energy safely",
+    icon:"⚡",
+    items:[
+      {ico:"🥊",name:"Physical Release",      desc:"Punch a pillow or do push-ups",       tip:"Your body needs to discharge adrenaline — give it a safe outlet."},
+      {ico:"🚿",name:"Cold Water",            desc:"Splash cold water on your face",      tip:"Instantly interrupts the anger response and resets your system."},
+      {ico:"🎧",name:"Loud Music",            desc:"Play something high-energy",          tip:"Let yourself feel it — then let the song carry it away."},
+      {ico:"🖊️",name:"Anger Letter",          desc:"Write it, then delete or burn it",    tip:"Say everything — then release it. You don't have to send it."},
+      {ico:"🌳",name:"Fast Walk",             desc:"A brisk walk outside",                tip:"Moving your legs physically discharges frustration from your body."},
+    ]
+  },
+  tired: {
+    color:"#90c0a0", badge:"🌿 Feeling exhausted", headline:"Restore your energy gently",
+    icon:"🌿",
+    items:[
+      {ico:"😴",name:"Permission to Rest",    desc:"Lie down — even 20 min counts",      tip:"Real rest is productive. Your body is asking you for this."},
+      {ico:"💧",name:"Hydrate Now",           desc:"Drink a full glass of water",         tip:"Dehydration causes fatigue — one of the quickest fixes available."},
+      {ico:"🧹",name:"One Tiny Task",         desc:"Do just one small thing, then rest",  tip:"Finishing even one tiny task can restore a sense of momentum."},
+      {ico:"📵",name:"Screen Break",          desc:"Put the phone down for 30 minutes",   tip:"Screen fatigue drains you deeply — even a short break helps a lot."},
+      {ico:"🎶",name:"Ambient Sounds",        desc:"Rain, forest, or ocean soundscapes",  tip:"Passive calming audio lets your mind rest without boredom."},
+    ]
+  },
+  happy: {
+    color:"#f0e060", badge:"☀️ Feeling happy", headline:"Amplify and savour this feeling",
+    icon:"✨",
+    items:[
+      {ico:"📸",name:"Capture the Moment",    desc:"Take a photo or write it down",       tip:"Documenting joy trains your brain to notice and seek it more."},
+      {ico:"💌",name:"Share the Joy",         desc:"Tell someone what made you smile",    tip:"Expressing happiness amplifies it and brightens another's day."},
+      {ico:"🎯",name:"Tackle a Goal",         desc:"Use this energy on something creative",tip:"Positive mood boosts creativity — great time to make something."},
+      {ico:"🌿",name:"Walk in Nature",        desc:"Take a walk and soak it all in",      tip:"Nature + good mood creates lasting positive memories."},
+      {ico:"🙏",name:"Gratitude List",        desc:"Write 5 things you're grateful for",  tip:"Gratitude journaling extends the feeling and rewires your outlook."},
+    ]
+  },
+  hopeful: {
+    color:"#60e0a0", badge:"🌱 Feeling hopeful", headline:"Nurture that spark into a flame",
+    icon:"🌱",
+    items:[
+      {ico:"📋",name:"Write Your Goals",      desc:"Put your hopes onto paper",           tip:"Written goals are 42% more likely to be achieved. Make it real."},
+      {ico:"🗺️",name:"Plan One Step",         desc:"What's the smallest first move?",     tip:"Hope becomes power when it's attached to action, however small."},
+      {ico:"📖",name:"Inspiring Stories",     desc:"Biographies or uplifting books",      tip:"Stories of people who made it through fuel your own belief."},
+      {ico:"🌱",name:"Plant Something",       desc:"A seed, a cutting, anything alive",   tip:"Tending something that grows mirrors the hope growing inside you."},
+      {ico:"🎨",name:"Vision Board",          desc:"Cut, print, or draw your future",     tip:"Visualising where you're headed makes the path feel more real."},
+    ]
+  },
+  numb: {
+    color:"#a0a0c0", badge:"🌫️ Feeling numb", headline:"Gently reconnect with yourself",
+    icon:"🌫️",
+    items:[
+      {ico:"🧊",name:"Temperature Contrast",  desc:"Hold ice or a warm mug mindfully",    tip:"Physical sensation gently pulls you back into the present moment."},
+      {ico:"🎵",name:"One Favourite Song",    desc:"Play something you used to love",     tip:"Music connects to memory and emotion — let it speak for you."},
+      {ico:"👟",name:"Move Your Body",        desc:"Any movement — even just stretching", tip:"Physical movement activates your nervous system without pressure."},
+      {ico:"🌿",name:"Touch Nature",          desc:"Grass, soil, water, a plant",         tip:"Grounding through touch in nature helps reconnect to being alive."},
+      {ico:"😴",name:"Give Yourself Grace",   desc:"Rest without needing a reason",       tip:"Numbness often follows too much. You're allowed to just be."},
+    ]
+  }
+};
+
+// ═══════════════════════════════════════════
+// EMOTION THEMES
+// ═══════════════════════════════════════════
+const THEMES = {
+  sad:     {color:"#90c8f0",emoji:"💧",label:"I sense sadness"},
+  lonely:  {color:"#c0a0e0",emoji:"🌙",label:"I sense loneliness"},
+  anxious: {color:"#f0c060",emoji:"🍃",label:"I sense anxiety"},
+  angry:   {color:"#f09060",emoji:"🔥",label:"I sense frustration"},
+  tired:   {color:"#90c0a0",emoji:"🌿",label:"I sense exhaustion"},
+  happy:   {color:"#f0e060",emoji:"☀️", label:"I sense happiness"},
+  hopeful: {color:"#60e0a0",emoji:"🌱",label:"I sense hope"},
+  numb:    {color:"#a0a0c0",emoji:"🌫️",label:"I sense numbness"},
+};
+
+// ═══════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════
+const chatBox    = document.getElementById("chat-box");
+const inputField = document.getElementById("user-input");
+const sendBtn    = document.getElementById("send-btn");
+const statusLine = document.getElementById("status-line");
+let msgLog = [], welcomeRemoved = false;
+let sidebarDone = 0, sidebarTotal = 0;
+
+inputField.addEventListener("input", () => {
+  inputField.style.height = "auto";
+  inputField.style.height = Math.min(inputField.scrollHeight, 120) + "px";
+});
+inputField.addEventListener("keydown", e => {
+  if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+});
+
+function detectEmotion(t) {
+  t = t.toLowerCase();
+  if (/sad|unhappy|cry|tears|grief|heartbreak/.test(t))      return "sad";
+  if (/lone(ly|liness)|alone|isolated|no one/.test(t))       return "lonely";
+  if (/anxi|nervous|panic|worry|worried|stress/.test(t))     return "anxious";
+  if (/angry|anger|mad|furious|frustrated|rage/.test(t))     return "angry";
+  if (/tired|exhaust|burnout|drained|sleepy/.test(t))        return "tired";
+  if (/happy|joy|excit|great|wonderful|good/.test(t))        return "happy";
+  if (/hope|better|forward|optimis/.test(t))                 return "hopeful";
+  if (/numb|empty|hollow|nothing|void/.test(t))              return "numb";
+  return null;
+}
+
+function removeWelcome() {
+  if (!welcomeRemoved) {
+    const w = document.getElementById("welcome-card");
+    if (w) { w.style.animation = "fadeOut .3s ease forwards"; setTimeout(() => w.remove(), 300); }
+    welcomeRemoved = true;
+  }
+}
+
+// ═══════════════════════════════════════════
+// SIDEBAR ACTIVITY PANEL
+// ═══════════════════════════════════════════
+function showSidebarActivities(emotion) {
+  const d = ACTIVITIES[emotion]; if (!d) return;
+  const panel = document.getElementById("sidebar-panel");
+  const badge = document.getElementById("sidebar-badge");
+  const list  = document.getElementById("sidebar-act-list");
+  const prog  = document.getElementById("sidebar-prog");
+
+  badge.textContent    = d.badge;
+  badge.style.color    = d.color;
+  badge.style.borderColor = d.color + "55";
+  badge.style.background  = d.color + "18";
+
+  list.innerHTML = "";
+  sidebarDone = 0; sidebarTotal = d.items.length;
+  prog.style.width = "0%";
+
+  d.items.forEach(act => {
+    const card = document.createElement("div");
+    card.className = "act-sidebar-card";
+    card.title = act.tip;
+    card.innerHTML = `<div class="act-row"><span class="act-ico">${act.ico}</span><span class="act-nm">${act.name}</span></div><div class="act-sb">${act.desc}</div>`;
+    card.addEventListener("click", () => {
+      const wasDone = card.classList.contains("done");
+      card.classList.toggle("done");
+      sidebarDone += wasDone ? -1 : 1;
+      prog.style.width = Math.round((sidebarDone / sidebarTotal) * 100) + "%";
+      if (sidebarDone === sidebarTotal) showToast("All activities done! You're doing amazing 🌟");
+    });
+    list.appendChild(card);
+  });
+
+  panel.classList.add("visible");
+}
+
+// ═══════════════════════════════════════════
+// CHAT ACTIVITY CARD
+// ═══════════════════════════════════════════
+function showChatActivities(emotion) {
+  const d = ACTIVITIES[emotion]; if (!d) return;
+
+  // pick all 5 activities (shown in full card)
+  const items = d.items;
+  let doneCount = 0;
+
+  const wrap = document.createElement("div");
+  wrap.className = "activity-chat-wrap";
+
+  const card = document.createElement("div");
+  card.className = "activity-chat-card";
+
+  card.innerHTML = `
+    <div class="act-chat-header">
+      <span class="act-chat-icon">${d.icon}</span>
+      <div>
+        <div class="act-chat-title">${d.headline}</div>
+        <div class="act-chat-sub">Tap any activity to mark it done</div>
+      </div>
+    </div>
+    <div class="act-chips-grid" id="chips-${Date.now()}"></div>
+    <div class="act-done-bar"><div class="act-done-fill" id="chatprog-${Date.now()}"></div></div>`;
+
+  const grid    = card.querySelector(".act-chips-grid");
+  const progBar = card.querySelector(".act-done-fill");
+
+  items.forEach(act => {
+    const chip = document.createElement("button");
+    chip.className = "act-chip";
+    chip.innerHTML = `
+      <span class="act-chip-ico">${act.ico}</span>
+      <span class="act-chip-body">
+        <span class="act-chip-name">${act.name}</span>
+        <span class="act-chip-desc">${act.desc}</span>
+        <span class="act-chip-tip">${act.tip}</span>
+      </span>
+      <span class="act-chip-check">✓</span>`;
+    chip.addEventListener("click", () => {
+      const wasDone = chip.classList.contains("done");
+      chip.classList.toggle("done");
+      doneCount += wasDone ? -1 : 1;
+      progBar.style.width = Math.round((doneCount / items.length) * 100) + "%";
+      if (!wasDone) showToast(`"${act.name}" — great choice! 💙`);
+      if (doneCount === items.length) showToast("You completed every activity! 🌟");
+    });
+    grid.appendChild(chip);
+  });
+
+  wrap.appendChild(card);
+  chatBox.appendChild(wrap);
+  chatBox.scrollTop = chatBox.scrollHeight;
+}
+
+// ═══════════════════════════════════════════
+// MESSAGES
+// ═══════════════════════════════════════════
+function addMessage(sender, text, emotion = null) {
+  removeWelcome();
+  const wrap = document.createElement("div");
+  wrap.className = `msg-wrap ${sender}`;
+  if (sender === "bot") {
+    const av = document.createElement("div");
+    av.className = "msg-avatar";
+    av.textContent = emotion ? (THEMES[emotion]?.emoji || "♡") : "♡";
+    wrap.appendChild(av);
+  }
+  const bubble = document.createElement("div");
+  bubble.className = "bubble";
+  if (sender === "bot" && emotion && THEMES[emotion]) {
+    const tag = document.createElement("div");
+    tag.className = "emotion-tag";
+    tag.style.color = THEMES[emotion].color;
+    tag.textContent = THEMES[emotion].label;
+    bubble.appendChild(tag);
+  }
+  const p = document.createElement("p"); p.textContent = text; bubble.appendChild(p);
+  const meta = document.createElement("div"); meta.className = "msg-meta";
+  const ts = new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"});
+  meta.innerHTML = `<span class="ts">${ts}</span>`;
+  if (sender === "bot") {
+    const cb = document.createElement("button"); cb.className = "copy-btn"; cb.textContent = "copy";
+    cb.onclick = () => { navigator.clipboard.writeText(text); cb.textContent = "copied ✓"; setTimeout(() => cb.textContent = "copy", 1500); };
+    meta.appendChild(cb);
+  }
+  bubble.appendChild(meta); wrap.appendChild(bubble);
+  chatBox.appendChild(wrap); chatBox.scrollTop = chatBox.scrollHeight;
+  msgLog.push({sender, text, time: new Date().toISOString()});
+}
+
+function showTyping() {
+  const wrap = document.createElement("div"); wrap.className = "msg-wrap bot"; wrap.id = "typing-wrap";
+  const av = document.createElement("div"); av.className = "msg-avatar"; av.textContent = "♡";
+  const bubble = document.createElement("div"); bubble.className = "bubble typing-bubble";
+  bubble.innerHTML = `<div class="dots"><span></span><span></span><span></span></div>`;
+  wrap.appendChild(av); wrap.appendChild(bubble);
+  chatBox.appendChild(wrap); chatBox.scrollTop = chatBox.scrollHeight;
+  statusLine.textContent = "Listening…";
+}
+function hideTyping() {
+  const t = document.getElementById("typing-wrap"); if (t) t.remove();
+  statusLine.textContent = "Here to listen, always";
+}
+
+// ═══════════════════════════════════════════
+// SEND
+// ═══════════════════════════════════════════
+const FALLBACKS = [
+  "I'm here with you. Whatever you're feeling right now is valid.",
+  "You don't have to go through this alone. I'm listening.",
+  "Take your time. I'm not going anywhere.",
+  "I hear you. Want to tell me a little more?",
+  "This is a safe space. There's no right or wrong thing to say."
+];
+
+async function sendMessage() {
+  const text = inputField.value.trim(); if (!text) return;
+  const emotion = detectEmotion(text);
+  addMessage("user", text);
+  inputField.value = ""; inputField.style.height = "auto";
+  sendBtn.disabled = true; showTyping();
+
+  try {
+    const res = await fetch("/get", { method:"POST", headers:{"Content-Type":"application/x-www-form-urlencoded"}, body:`msg=${encodeURIComponent(text)}` });
+    const data = await res.json();
+    hideTyping(); addMessage("bot", data.bot, emotion);
+  } catch {
+    await new Promise(r => setTimeout(r, 700 + Math.random() * 700));
+    hideTyping(); addMessage("bot", FALLBACKS[Math.floor(Math.random() * FALLBACKS.length)], emotion);
+  }
+
+  if (emotion) {
+    setTimeout(() => {
+      showChatActivities(emotion);
+      showSidebarActivities(emotion);
+      document.querySelectorAll(".mood-btn").forEach(b => b.classList.remove("active"));
+    }, 350);
+  }
+
+  sendBtn.disabled = false; inputField.focus();
+}
+
+// ═══════════════════════════════════════════
+// MOOD BTNS & PROMPTS
+// ═══════════════════════════════════════════
+document.querySelectorAll(".mood-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".mood-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    inputField.value = btn.dataset.msg; sendMessage();
+  });
+});
+function usePrompt(el) { inputField.value = el.textContent; sendMessage(); }
+
+// ═══════════════════════════════════════════
+// CLEAR & EXPORT
+// ═══════════════════════════════════════════
+document.getElementById("clear-btn").addEventListener("click", () => {
+  chatBox.innerHTML = `<div class="welcome-card" id="welcome-card">
+    <span class="welcome-icon">🌸</span>
+    <h2>You showed up. That takes courage.</h2>
+    <p>This is a gentle space to share what's on your heart. I'll listen without judgment.</p>
+    <div class="welcome-prompts">
+      <button class="prompt-chip" onclick="usePrompt(this)">I'm feeling overwhelmed</button>
+      <button class="prompt-chip" onclick="usePrompt(this)">I need someone to talk to</button>
+      <button class="prompt-chip" onclick="usePrompt(this)">I don't know what I feel</button>
+      <button class="prompt-chip" onclick="usePrompt(this)">I had a really hard day</button>
+    </div></div>`;
+  msgLog = []; welcomeRemoved = false;
+  document.getElementById("sidebar-panel").classList.remove("visible");
+  document.querySelectorAll(".mood-btn").forEach(b => b.classList.remove("active"));
+  showToast("Chat cleared ✓");
+});
+document.getElementById("export-btn").addEventListener("click", () => {
+  if (!msgLog.length) { showToast("Nothing to save yet"); return; }
+  const blob = new Blob([msgLog.map(m=>`[${m.time}] ${m.sender.toUpperCase()}: ${m.text}`).join("\n")], {type:"text/plain"});
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+  a.download = `conversation-${Date.now()}.txt`; a.click();
+  showToast("Saved ✓");
+});
+function showToast(msg) {
+  const t = document.getElementById("toast"); t.textContent = msg; t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 2500);
+}
+
+// ═══════════════════════════════════════════
+// BREATHING
+// ═══════════════════════════════════════════
+let breathPhase=0, breathInterval=null, breathing=false;
+const bc=document.getElementById("breath-circle");
+const bt=document.getElementById("breath-text");
+const bi=document.getElementById("breath-instruction");
+const phases=[
+  {label:"Inhale",instruction:"Breathe in slowly…",duration:4000,scale:"scale(1.38)"},
+  {label:"Hold",  instruction:"Hold gently…",       duration:4000,scale:"scale(1.38)"},
+  {label:"Exhale",instruction:"Release slowly…",    duration:6000,scale:"scale(1)"},
+];
+bc.addEventListener("click",()=>{
+  breathing=!breathing;
+  if(breathing){runBreath();}
+  else{clearTimeout(breathInterval);bt.textContent="Tap";bi.textContent="Click to begin";bc.style.transform="scale(1)";}
+});
+function runBreath(){
+  if(!breathing)return;
+  const p=phases[breathPhase++%3];
+  bt.textContent=p.label;bi.textContent=p.instruction;bc.style.transform=p.scale;
+  breathInterval=setTimeout(runBreath,p.duration);
+}
+</script>
+</body>
+</html>

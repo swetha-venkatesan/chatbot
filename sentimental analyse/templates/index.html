@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>sentiment text analyse</title>
+</head>
+<body>
+    <h1>sentiment text analyse</h1>
+
+    <form action="/predict" method="POST">
+    <textarea name="user_input" rows="5" cols="60" placeholder="Enter your thoughts..."></textarea><br><br>
+    <button type="submit">Analyze</button>
+    </form>
+
+    <!-- <form method="post" action="/predict">
+        <textarea name="text" row="4" cols="50"></textarea><br><br>
+        <input type="submit" value="analyse sentiment">
+    </form> -->
+    {% if prediction %}
+        <h2>prediction:{{ prediction }}</h2>
+    {% endif %}
+    
+</body>
+</html>

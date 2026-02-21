@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ChatBot AI</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="app-shell">
+  <!-- Header -->
+  <div class="header">
+    <div class="avatar">🤖</div>
+    <div class="header-info">
+      <h1>ChatBot AI</h1>
+      <p id="status-text">Online · Ready to chat</p>
+    </div>
+    <div class="header-actions">
+      <button class="icon-btn" title="Clear chat" onclick="clearChat()">🗑️</button>
+      <button class="icon-btn" title="Download chat" onclick="downloadChat()">⬇️</button>
+    </div>
+  </div>
+
+  <!-- Quick chips -->
+  <div class="chips-bar" id="chips-bar">
+    <span class="chip" onclick="useChip(this)">👋 Say hello</span>
+    <span class="chip" onclick="useChip(this)">😄 Tell me a joke</span>
+    <span class="chip" onclick="useChip(this)">🤔 How are you?</span>
+    <span class="chip" onclick="useChip(this)">🌤️ Weather info</span>
+    <span class="chip" onclick="useChip(this)">🕐 Current time</span>
+    <span class="chip" onclick="useChip(this)">💬 What can you do?</span>
+  </div>
+
+  <!-- Chat area -->
+  <div id="chat-box">
+    <div class="welcome" id="welcome">
+      <div class="welcome-icon">✨</div>
+      <h2>How can I help you?</h2>
+      <p>Start a conversation by typing a message or tapping one of the suggestions above.</p>
+    </div>
+  </div>
+
+  <!-- Input -->
+  <div class="input-area">
+    <div class="input-wrap">
+      <input id="user-input" type="text" placeholder="Type a message…" maxlength="300" autocomplete="off" />
+      <span id="char-count"></span>
+      <button class="send-btn" id="send-btn" onclick="sendMessage()" title="Send">
+        ➤
+      </button>
+    </div>
+    <div class="input-footer">
+      <span>Press <kbd style="background:var(--surface3);border:1px solid var(--border);padding:1px 5px;border-radius:4px;font-size:10px">Enter</kbd> to send</span>
+      <span id="msg-count">0 messages</span>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const chatBox = document.getElementById("chat-box");
+  const inputField = document.getElementById("user-input");
+  const sendBtn = document.getElementById("send-btn");
+  const charCount = document.getElementById("char-count");
+  const msgCountEl = document.getElementById("msg-count");
+  const statusText = document.getElementById("status-text");
+  let messageCount = 0;
+  let conversationLog = [];
+
+  // Char counter
+  inputField.addEventListener("input", () => {
+    const len = inputField.value.length;
+    charCount.textContent = len > 250 ? `${len}/300` : "";
+  });
+
+  inputField.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+  });
+
+  function removeWelcome() {
+    const w = document.getElementById("welcome");
+    if (w) w.remove();
+  }
+
+  function addDateSep() {
+    if (chatBox.querySelector(".date-sep")) return;
+    const sep = document.createElement("div");
+    sep.className = "date-sep";
+    sep.textContent = new Date().toLocaleDateString([], { weekday: "long", month: "short", day: "numeric" });
+    chatBox.appendChild(sep);
+  }
+
+  function addMessage(sender, text) {
+    removeWelcome();
+    addDateSep();
+
+    const wrapper = document.createElement("div");
+    wrapper.className = `message ${sender}`;
+
+    const msgAvatar = document.createElement("div");
+    msgAvatar.className = "msg-avatar";
+    msgAvatar.textContent = sender === "bot" ? "🤖" : "👤";
+
+    const bubbleWrap = document.createElement("div");
+    bubbleWrap.className = "bubble-wrap";
+
+    const bubble = document.createElement("div");
+    bubble.className = "bubble";
+    bubble.textContent = text;
+
+    const meta = document.createElement("div");
+    meta.className = "meta";
+
+    const ts = document.createElement("span");
+    ts.className = "timestamp";
+    ts.textContent = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+
+    const copyBtn = document.createElement("button");
+    copyBtn.className = "copy-btn";
+    copyBtn.innerHTML = "📋 Copy";
+    copyBtn.onclick = () => {
+      navigator.clipboard.writeText(text);
+      copyBtn.innerHTML = "✅ Copied";
+      setTimeout(() => copyBtn.innerHTML = "📋 Copy", 1500);
+    };
+
+    meta.appendChild(ts);
+    if (sender === "bot") meta.appendChild(copyBtn);
+
+    bubbleWrap.appendChild(bubble);
+    bubbleWrap.appendChild(meta);
+
+    wrapper.appendChild(msgAvatar);
+    wrapper.appendChild(bubbleWrap);
+
+    chatBox.appendChild(wrapper);
+    chatBox.scrollTop = chatBox.scrollHeight;
+
+    messageCount++;
+    msgCountEl.textContent = `${messageCount} message${messageCount !== 1 ? "s" : ""}`;
+
+    conversationLog.push({ sender, text, time: new Date().toISOString() });
+  }
+
+  function showTyping() {
+    const wrap = document.createElement("div");
+    wrap.className = "typing-indicator";
+    wrap.id = "typing-indicator";
+
+    const av = document.createElement("div");
+    av.className = "msg-avatar";
+    av.textContent = "🤖";
+    av.style.cssText = "width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;background:linear-gradient(135deg,#3ecf6e,#1a8c48);margin-bottom:2px";
+
+    const tb = document.createElement("div");
+    tb.className = "typing-bubble";
+    [0,1,2].forEach(i => {
+      const d = document.createElement("div");
+      d.className = "dot";
+      tb.appendChild(d);
+    });
+
+    wrap.appendChild(av);
+    wrap.appendChild(tb);
+    chatBox.appendChild(wrap);
+    chatBox.scrollTop = chatBox.scrollHeight;
+
+    statusText.textContent = "Bot is typing…";
+  }
+
+  function hideTyping() {
+    const t = document.getElementById("typing-indicator");
+    if (t) t.remove();
+    statusText.textContent = "Online · Ready to chat";
+  }
+
+  async function sendMessage() {
+    const text = inputField.value.trim();
+    if (!text) return;
+
+    addMessage("user", text);
+    inputField.value = "";
+    charCount.textContent = "";
+    sendBtn.disabled = true;
+    showTyping();
+
+    // --- Try real Flask endpoint, fallback to local logic ---
+    try {
+      const res = await fetch("/get", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: `msg=${encodeURIComponent(text)}`
+      });
+      if (!res.ok) throw new Error("Network error");
+      const data = await res.json();
+      hideTyping();
+      const history = Array.isArray(data) ? data : [];
+      const last = history[history.length - 1];
+      addMessage("bot", last?.bot || "Sorry, I didn't understand that.");
+    } catch {
+      // Fallback: local pattern matching (demo mode)
+      await new Promise(r => setTimeout(r, 600 + Math.random() * 600));
+      hideTyping();
+      addMessage("bot", localResponse(text));
+    }
+
+    sendBtn.disabled = false;
+    inputField.focus();
+  }
+
+  // Local fallback response engine
+  const patterns = [
+    [/^(hi|hello|hey|good morning|good evening)/i, ["Hello! 👋 How can I help you today?", "Hey there! What's on your mind?", "Hi! Great to see you. What can I do for you?"]],
+    [/what is your name/i, ["I'm ChatBot AI, your friendly assistant! 🤖"]],
+    [/how are you/i, ["I'm doing great, thanks for asking! How about you? 😊", "All systems running smoothly! Ready to help."]],
+    [/tell me a joke/i, [
+      "Why did the computer go to therapy? Because it had too many bytes of emotional baggage! 😄",
+      "Why was the programmer cold? Because they left Windows open! 🥶",
+      "Why don't programmers like nature? It has too many bugs. 🐛"
+    ]],
+    [/what can you do/i, ["I can chat, tell jokes, answer questions about myself, and keep you company! Ask me anything 😊"]],
+    [/bye|goodbye|see you/i, ["Goodbye! Have a wonderful day! 👋", "See you later! Take care! 🌟"]],
+    [/weather/i, ["I can't check live weather, but I'd recommend checking weather.com or your phone's weather app! ☀️🌧️"]],
+    [/time|clock/i, [`The current time on your device is ${new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}! ⏰`]],
+    [/date|today/i, [`Today is ${new Date().toLocaleDateString([], {weekday:'long',month:'long',day:'numeric',year:'numeric'})}! 📅`]],
+    [/sad|unhappy|depressed/i, ["I'm sorry to hear that. Remember, it's okay to have tough days. 💙 I'm here if you want to talk."]],
+    [/happy|great|awesome/i, ["That's wonderful! 🎉 Keep that positive energy going!"]],
+    [/help/i, ["Of course! I'm here to help. What do you need? 😊"]],
+    [/.*/, ["Hmm, I'm not sure about that one. Could you rephrase? 🤔", "Interesting! Tell me more.", "I'm still learning. Can you try asking differently? 😊"]]
+  ];
+
+  function localResponse(input) {
+    for (const [pattern, responses] of patterns) {
+      if (pattern.test(input)) return responses[Math.floor(Math.random() * responses.length)];
+    }
+    return "I'm not sure how to respond to that, but I'm here to help! 😊";
+  }
+
+  function useChip(el) {
+    const text = el.textContent.replace(/^[\p{Emoji}\s]+/u, "").trim();
+    inputField.value = text;
+    inputField.focus();
+    sendMessage();
+  }
+
+  function clearChat() {
+    chatBox.innerHTML = `<div class="welcome" id="welcome">
+      <div class="welcome-icon">✨</div>
+      <h2>How can I help you?</h2>
+      <p>Start a conversation by typing a message or tapping one of the suggestions above.</p>
+    </div>`;
+    messageCount = 0;
+    conversationLog = [];
+    msgCountEl.textContent = "0 messages";
+    showToast("Chat cleared ✓");
+  }
+
+  function downloadChat() {
+    if (!conversationLog.length) { showToast("No messages to export"); return; }
+    const lines = conversationLog.map(m => `[${m.time}] ${m.sender.toUpperCase()}: ${m.text}`).join("\n");
+    const blob = new Blob([lines], { type: "text/plain" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `chat-${Date.now()}.txt`;
+    a.click();
+    showToast("Chat exported ✓");
+  }
+
+  function showToast(msg) {
+    const toast = document.getElementById("toast");
+    toast.textContent = msg;
+    toast.classList.add("show");
+    setTimeout(() => toast.classList.remove("show"), 2200);
+  }
+</script>
+</body>
+</html>
+

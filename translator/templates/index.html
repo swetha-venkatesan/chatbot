@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LinguaFlow · Translator</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+  <!-- Ambient orbs -->
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+  <div class="orb orb-4"></div>
+  <div class="orb orb-5"></div>
+
+  <div class="shell">
+
+    <!-- ── HEADER ── -->
+    <header class="site-header">
+      <div class="brand">
+        <div class="brand-icon">🌐</div>
+        <div>
+          <div class="brand-name">LinguaFlow</div>
+          <div class="brand-tag">Powered by Flask · Google Translate</div>
+        </div>
+      </div>
+      <div class="header-meta">
+        <div class="lang-pill" id="lang-pill">{{ languages|length }} languages</div>
+      </div>
+    </header>
+
+    <!-- ── QUICK LANGUAGE CHIPS ── -->
+    <div class="quick-bar">
+      <span class="quick-label">Quick →</span>
+      <button class="q-chip" data-to="es">🇪🇸 Spanish</button>
+      <button class="q-chip" data-to="fr">🇫🇷 French</button>
+      <button class="q-chip" data-to="de">🇩🇪 German</button>
+      <button class="q-chip" data-to="ja">🇯🇵 Japanese</button>
+      <button class="q-chip" data-to="zh-CN">🇨🇳 Chinese</button>
+      <button class="q-chip" data-to="ar">🇸🇦 Arabic</button>
+      <button class="q-chip" data-to="hi">🇮🇳 Hindi</button>
+      <button class="q-chip" data-to="ta">🇮🇳 Tamil</button>
+      <button class="q-chip" data-to="ko">🇰🇷 Korean</button>
+      <button class="q-chip" data-to="ru">🇷🇺 Russian</button>
+      <button class="q-chip" data-to="pt">🇧🇷 Portuguese</button>
+      <button class="q-chip" data-to="it">🇮🇹 Italian</button>
+    </div>
+
+    <!-- ── MAIN TRANSLATOR CARD ── -->
+    <div class="card">
+
+      <!-- Language selector bar -->
+      <div class="lang-bar">
+
+        <div class="lang-side left">
+          <span class="side-label">From</span>
+          <select id="src-lang" class="lang-sel">
+            <option value="auto">🔍 Detect automatically</option>
+            {% for lang in languages %}
+            <option value="{{ lang.code }}">{{ lang.name }}</option>
+            {% endfor %}
+          </select>
+          <span class="auto-badge" id="auto-badge">AUTO</span>
+        </div>
+
+        <button class="swap-btn" id="swap-btn" title="Swap languages">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M7 16V4m0 0L3 8m4-4l4 4"/><path d="M17 8v12m0 0l4-4m-4 4l-4-4"/>
+          </svg>
+        </button>
+
+        <div class="lang-side right">
+          <select id="tgt-lang" class="lang-sel">
+            {% for lang in languages %}
+            <option value="{{ lang.code }}" {% if lang.code == 'es' %}selected{% endif %}>{{ lang.name }}</option>
+            {% endfor %}
+          </select>
+          <span class="side-label">To</span>
+        </div>
+
+      </div>
+
+      <!-- Detected language banner -->
+      <div class="detected-bar" id="detected-bar">
+        <span class="detected-dot"></span>
+        Detected: <strong id="detected-name">—</strong>
+        <button class="use-detected-btn" id="use-detected-btn">Set as source</button>
+      </div>
+
+      <!-- Text panels -->
+      <div class="panels">
+
+        <!-- Source panel -->
+        <div class="panel source-panel">
+          <textarea
+            id="src-text"
+            class="text-area"
+            placeholder="Type or paste your text here…"
+            maxlength="5000"
+            spellcheck="true"
+            autofocus
+          ></textarea>
+          <div class="panel-footer">
+            <span class="char-count" id="char-count">0 / 5000</span>
+            <div class="footer-actions">
+              <button class="icon-btn" id="clear-btn" title="Clear text">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+              </button>
+              <button class="icon-btn" id="speak-src-btn" title="Hear source text">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Divider -->
+        <div class="panel-divider"></div>
+
+        <!-- Output panel -->
+        <div class="panel output-panel">
+          <div class="shimmer-overlay" id="shimmer"></div>
+          <div class="output-area" id="output-area">
+            <p class="output-placeholder" id="output-placeholder">Translation will appear here…</p>
+          </div>
+          <div class="panel-footer">
+            <span class="out-count" id="out-count"></span>
+            <div class="footer-actions">
+              <button class="icon-btn" id="copy-btn" title="Copy translation">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              </button>
+              <button class="icon-btn" id="speak-tgt-btn" title="Hear translation">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- .panels -->
+
+      <!-- Translate button row -->
+      <div class="action-row">
+        <button class="translate-btn" id="translate-btn">
+          <span class="btn-label">Translate</span>
+          <span class="btn-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </span>
+        </button>
+        <span class="kbd-hint">
+          or press <kbd>Ctrl</kbd> + <kbd>Enter</kbd>
+        </span>
+      </div>
+
+    </div><!-- .card -->
+
+    <!-- ── ERROR BANNER ── -->
+    <div class="error-banner" id="error-banner">
+      <span id="error-msg">⚠️ Something went wrong.</span>
+    </div>
+
+    <!-- ── HISTORY ── -->
+    <section class="history-section">
+      <div class="history-header">
+        <h2 class="history-title">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          Recent Translations
+        </h2>
+        <button class="clear-hist" id="clear-hist">Clear all</button>
+      </div>
+      <div class="history-list" id="history-list">
+        <div class="hist-empty">Your translations will appear here.</div>
+      </div>
+    </section>
+
+  </div><!-- .shell -->
+
+  <div class="toast" id="toast"></div>
+
+<script>
+  // ── DOM refs ──
+  const srcLang      = document.getElementById("src-lang");
+  const tgtLang      = document.getElementById("tgt-lang");
+  const srcText      = document.getElementById("src-text");
+  const outputArea   = document.getElementById("output-area");
+  const outPlaceholder = document.getElementById("output-placeholder");
+  const charCount    = document.getElementById("char-count");
+  const outCount     = document.getElementById("out-count");
+  const translateBtn = document.getElementById("translate-btn");
+  const swapBtn      = document.getElementById("swap-btn");
+  const clearBtn     = document.getElementById("clear-btn");
+  const copyBtn      = document.getElementById("copy-btn");
+  const speakSrcBtn  = document.getElementById("speak-src-btn");
+  const speakTgtBtn  = document.getElementById("speak-tgt-btn");
+  const shimmer      = document.getElementById("shimmer");
+  const detectedBar  = document.getElementById("detected-bar");
+  const detectedName = document.getElementById("detected-name");
+  const useDetectedBtn = document.getElementById("use-detected-btn");
+  const autoBadge    = document.getElementById("auto-badge");
+  const errorBanner  = document.getElementById("error-banner");
+  const errorMsg     = document.getElementById("error-msg");
+  const historyList  = document.getElementById("history-list");
+  const clearHist    = document.getElementById("clear-hist");
+
+  let currentTranslation = "";
+  let detectedCode = null;
+  let history = JSON.parse(localStorage.getItem("lf_history") || "[]");
+
+  // ── Auto-badge toggle ──
+  srcLang.addEventListener("change", () => {
+    autoBadge.style.display = srcLang.value === "auto" ? "inline-flex" : "none";
+    detectedBar.classList.remove("visible");
+  });
+
+  // ── Char counter ──
+  srcText.addEventListener("input", () => {
+    const len = srcText.value.length;
+    charCount.textContent = `${len} / 5000`;
+    charCount.style.color = len > 4500 ? "#ff7070" : "var(--muted)";
+  });
+
+  // ── Keyboard shortcut ──
+  document.addEventListener("keydown", e => {
+    if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); doTranslate(); }
+  });
+
+  // ── Translate ──
+  async function doTranslate() {
+    const text = srcText.value.trim();
+    if (!text) { showToast("Type something to translate first 💬"); return; }
+
+    const src = srcLang.value;
+    const tgt = tgtLang.value;
+    if (src !== "auto" && src === tgt) { showToast("Source and target are the same language!"); return; }
+
+    // UI: loading state
+    translateBtn.disabled = true;
+    translateBtn.querySelector(".btn-label").textContent = "Translating…";
+    shimmer.classList.add("active");
+    setOutput("", true);
+    errorBanner.classList.remove("visible");
+    detectedBar.classList.remove("visible");
+
+    try {
+      const res  = await fetch("/translate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text, source: src, target: tgt })
+      });
+      const data = await res.json();
+
+      shimmer.classList.remove("active");
+      translateBtn.disabled = false;
+      translateBtn.querySelector(".btn-label").textContent = "Translate";
+
+      if (data.error) {
+        showError(data.error);
+        return;
+      }
+
+      currentTranslation = data.translation;
+      setOutput(data.translation);
+      outCount.textContent = `${data.translation.length} chars`;
+
+      // Show detected language banner
+      if (data.detected && data.source_name) {
+        detectedCode = data.source;
+        detectedName.textContent = data.source_name;
+        detectedBar.classList.add("visible");
+      }
+
+      addHistory({
+        src: text,
+        tgt: data.translation,
+        srcCode: data.source,
+        srcName: data.source_name,
+        tgtCode: data.target,
+        tgtName: data.target_name,
+        time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+      });
+
+      showToast(`✓ Translated to ${data.target_name}`);
+
+    } catch (err) {
+      shimmer.classList.remove("active");
+      translateBtn.disabled = false;
+      translateBtn.querySelector(".btn-label").textContent = "Translate";
+      showError("Network error — make sure Flask is running.");
+    }
+  }
+
+  translateBtn.addEventListener("click", doTranslate);
+
+  // ── Set output text ──
+  function setOutput(text, loading = false) {
+    if (loading) {
+      outputArea.innerHTML = `<p class="output-placeholder">Translating…</p>`;
+    } else if (!text) {
+      outputArea.innerHTML = `<p class="output-placeholder">Translation will appear here…</p>`;
+    } else {
+      outputArea.textContent = text;
+    }
+  }
+
+  // ── Swap ──
+  swapBtn.addEventListener("click", () => {
+    if (srcLang.value === "auto") { showToast("Set a source language first to swap 🔄"); return; }
+    const tempCode = srcLang.value;
+    srcLang.value  = tgtLang.value;
+    tgtLang.value  = tempCode;
+    autoBadge.style.display = "none";
+
+    const tempTxt  = srcText.value;
+    srcText.value  = currentTranslation;
+    currentTranslation = tempTxt;
+    charCount.textContent = `${srcText.value.length} / 5000`;
+    setOutput(tempTxt || "");
+    outCount.textContent  = tempTxt ? `${tempTxt.length} chars` : "";
+    detectedBar.classList.remove("visible");
+
+    swapBtn.classList.add("spin");
+    setTimeout(() => swapBtn.classList.remove("spin"), 400);
+  });
+
+  // ── Use detected as source ──
+  useDetectedBtn.addEventListener("click", () => {
+    if (detectedCode) {
+      srcLang.value = detectedCode;
+      autoBadge.style.display = "none";
+      detectedBar.classList.remove("visible");
+      showToast(`Source set to ${detectedName.textContent}`);
+    }
+  });
+
+  // ── Clear ──
+  clearBtn.addEventListener("click", () => {
+    srcText.value = "";
+    charCount.textContent = "0 / 5000";
+    currentTranslation = "";
+    setOutput("");
+    outCount.textContent = "";
+    detectedBar.classList.remove("visible");
+    errorBanner.classList.remove("visible");
+    srcText.focus();
+  });
+
+  // ── Copy ──
+  copyBtn.addEventListener("click", () => {
+    if (!currentTranslation) { showToast("Nothing to copy yet"); return; }
+    navigator.clipboard.writeText(currentTranslation).then(() => {
+      copyBtn.classList.add("active");
+      setTimeout(() => copyBtn.classList.remove("active"), 1600);
+      showToast("Copied to clipboard ✓");
+    });
+  });
+
+  // ── Text-to-speech ──
+  let speakingRef = { src: false, tgt: false };
+
+  function speakText(text, langCode, btn, key) {
+    if (!text) { showToast("Nothing to read aloud"); return; }
+    if (!window.speechSynthesis) { showToast("Speech not supported in this browser"); return; }
+    if (window.speechSynthesis.speaking) {
+      window.speechSynthesis.cancel();
+      if (speakingRef[key]) {
+        btn.classList.remove("speaking");
+        speakingRef[key] = false;
+        return;
+      }
+    }
+    const utt  = new SpeechSynthesisUtterance(text);
+    utt.lang   = langCode === "auto" ? "en" : langCode;
+    utt.rate   = 0.92;
+    utt.onstart = () => { btn.classList.add("speaking"); speakingRef[key] = true; };
+    utt.onend   = () => { btn.classList.remove("speaking"); speakingRef[key] = false; };
+    utt.onerror = () => { btn.classList.remove("speaking"); speakingRef[key] = false; };
+    window.speechSynthesis.speak(utt);
+  }
+
+  speakSrcBtn.addEventListener("click", () => speakText(srcText.value.trim(), srcLang.value, speakSrcBtn, "src"));
+  speakTgtBtn.addEventListener("click", () => speakText(currentTranslation, tgtLang.value, speakTgtBtn, "tgt"));
+
+  // ── Quick chips ──
+  document.querySelectorAll(".q-chip").forEach(btn => {
+    btn.addEventListener("click", () => {
+      tgtLang.value = btn.dataset.to;
+      showToast(`Target → ${btn.textContent.trim()}`);
+    });
+  });
+
+  // ── Error banner ──
+  function showError(msg) {
+    errorMsg.textContent = "⚠️ " + msg;
+    errorBanner.classList.add("visible");
+    setOutput("");
+  }
+
+  // ── History ──
+  function addHistory(entry) {
+    history.unshift(entry);
+    if (history.length > 30) history = history.slice(0, 30);
+    try { localStorage.setItem("lf_history", JSON.stringify(history)); } catch {}
+    renderHistory();
+  }
+
+  function renderHistory() {
+    if (!history.length) {
+      historyList.innerHTML = `<div class="hist-empty">Your translations will appear here.</div>`;
+      return;
+    }
+    historyList.innerHTML = "";
+    history.forEach(item => {
+      const el = document.createElement("div");
+      el.className = "hist-item";
+      el.innerHTML = `
+        <div class="hist-meta">
+          <span class="hist-pair">${esc(item.srcName)} → ${esc(item.tgtName)}</span>
+          <span class="hist-time">${esc(item.time)}</span>
+        </div>
+        <div class="hist-src">${esc(item.src.length > 80 ? item.src.slice(0,80) + "…" : item.src)}</div>
+        <div class="hist-tgt">${esc(item.tgt.length > 80 ? item.tgt.slice(0,80) + "…" : item.tgt)}</div>`;
+      el.addEventListener("click", () => {
+        srcText.value = item.src;
+        charCount.textContent = `${item.src.length} / 5000`;
+        srcLang.value = item.srcCode || "auto";
+        tgtLang.value = item.tgtCode;
+        currentTranslation = item.tgt;
+        setOutput(item.tgt);
+        outCount.textContent = `${item.tgt.length} chars`;
+        autoBadge.style.display = srcLang.value === "auto" ? "inline-flex" : "none";
+        showToast("Restored ↩");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+      historyList.appendChild(el);
+    });
+  }
+
+  clearHist.addEventListener("click", () => {
+    history = [];
+    try { localStorage.removeItem("lf_history"); } catch {}
+    renderHistory();
+    showToast("History cleared");
+  });
+
+  function esc(str) {
+    return String(str).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  }
+
+  // ── Toast ──
+  function showToast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg; t.classList.add("show");
+    setTimeout(() => t.classList.remove("show"), 2500);
+  }
+
+  // Init
+  renderHistory();
+</script>
+</body>
+</html>
